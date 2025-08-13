@@ -1,4 +1,5 @@
 # Ignore R history and data files
+.Rapp.history
 .Rhistory
 .RData
 .Rproj.user/
@@ -27,6 +28,7 @@
 # --------------------
 
 # ignore folders within code folder
+/code/build/
 /code/competing_methods/
 /code/analysis/git_ignore/
 /code/analysis/sim_study/git_ignore/
@@ -36,9 +38,9 @@
 
 # Ignore certain scripts in code/
 /code/sim_study/1_bundle_data_for_sim_input.R
-/code/analysis/application_results_check_null_nonnull_clusters.R
-/code/analysis/prep_data_for_ArcGIS_application_results.R
-/code/analysis/application_results_lookup_tables.R
+/code/analysis/application_study/application_results_check_null_nonnull_clusters.R
+/code/analysis/application_study/prep_data_for_ArcGIS_application_results.R
+/code/analysis/application_study/application_results_lookup_tables.R
 
 
 # You can also ignore patterns:
