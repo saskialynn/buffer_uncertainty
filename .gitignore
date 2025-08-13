@@ -26,14 +26,12 @@
 # --------------------
 # Handle code folder
 # --------------------
-
 # ignore folders within code folder
 /code/build/
 /code/competing_methods/
 /code/analysis/git_ignore/
 /code/analysis/sim_study/git_ignore/
 /code/analysis/sim_study/sherlock_bash_scripts/
-
 /code/analysis/application_study/git_ignore
 
 # Ignore certain scripts in code/
@@ -42,7 +40,3 @@
 /code/analysis/application_study/prep_data_for_ArcGIS_application_results.R
 /code/analysis/application_study/application_results_lookup_tables.R
 
-
-# You can also ignore patterns:
-#code/*_draft.R
-#code/tmp_*.R
