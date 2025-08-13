@@ -1,0 +1,134 @@
+###############
+#Packages
+###############
+library(fields)
+
+#############
+#Seed
+#############
+set.seed(658)
+
+################################################################
+#Global Settings
+################################################################
+likelihood<-"Bernoulli"  #Gaussian, Bernoulli, Negative Binomial
+
+###################################
+#Point Source Locations
+###################################
+n_ps<-100
+ps_locs<-matrix(runif(n = (n_ps*2),
+                      min = 0.00,
+                      max = 1.00), 
+                nrow = n_ps,
+                ncol = 2)
+
+#####################################
+#Individual Locations
+#####################################
+n_ind<-100
+ind_locs<-matrix(runif(n = (n_ind*2),
+                      min = 0.00,
+                      max = 1.00), 
+                nrow = n_ind,
+                ncol = 2)
+
+################################################
+#Distances Between Individuals and Point Sources
+################################################
+dists<-rdist(ind_locs,
+             ps_locs)
+
+############################################
+#True Parameter Settings
+############################################
+radius_true<-sqrt(2.00)/5.00
+true_exposure<-rowSums(dists <= radius_true)
+  
+if(likelihood == "Gaussian"){
+
+  beta0_true<- -1.00
+  beta1_true<-0.50
+  sigma2_epsilon_true<-0.10
+  offset<-rep(0.00,
+              times = n_ind)
+  
+  }
+
+if(likelihood == "Bernoulli"){
+
+  beta0_true<- -4.00
+  beta1_true<-0.25
+  offset<-rep(0.00,
+              times = n_ind)
+
+  }
+
+if(likelihood == "Negative Binomial"){
+
+  beta0_true<- -1.00
+  beta1_true<-0.50
+  offset<-rep(0.00,
+            times = n_ind)
+  r_true<-100
+
+  }
+
+#############################################
+#Outcome
+#############################################
+x<-matrix(1,
+          nrow = n_ind,
+          ncol = 1)
+
+if(likelihood == "Gaussian"){
+  y<-rnorm(n = n_ind,
+           mean = (offset +
+                   beta0_true + 
+                   beta1_true*true_exposure), 
+           sd = sqrt(sigma2_epsilon_true))
+  }
+
+if(likelihood == "Bernoulli"){
+
+  logit_p<-offset +
+           beta0_true +  
+           beta1_true*true_exposure
+  p<-1.00/(1.00 + exp(-logit_p))
+  hist(p)
+  y<-rbinom(n = n_ind,
+            size = 1,
+            prob = p)
+
+  }
+
+if(likelihood == "Negative Binomial"){
+
+  logit_p<-offset +
+           beta0_true +  
+           beta1_true*true_exposure
+  p<-1.00/(1.00 + exp(-logit_p))
+  hist(p)
+  y<-rnbinom(n = n_ind,
+             size = r_true,
+             prob = (1.00 - p))
+
+  }
+
+######################################################
+#Radii for Modeling
+######################################################
+m<-100
+radius_seq<-seq(0.00,
+                sqrt(2.00),
+                length.out = m)
+           
+model_exposure<-matrix(NA,
+                       nrow = n_ind,
+                       ncol = m)
+for(j in 1:m){
+   model_exposure[,j]<-rowSums(dists <= radius_seq[j])
+   }
+
+
+

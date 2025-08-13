@@ -1,0 +1,75 @@
+#####################################################################################################
+#Reading in Data
+#####################################################################################################
+setwd("C:/Users/jlw98/Desktop/Yale Research/Students/Saskia Comess/Project_2/Data_Application/Data/")  
+data<-read.csv("exp_1_finaltoshare.csv",  
+                header = TRUE)
+#data<-data[(data$wells > 0),]
+
+######################################################
+#Prepping Data
+######################################################
+y<-data$case
+dists<-data[,c(10:ncol(data))]
+dists<-as.matrix(dists)
+dists[is.na(dists) == 1]<-Inf
+dists<-dists/1000.00
+hist(dists)
+
+n_ind<-length(y)
+m<-250
+radius_seq<-seq(0.50,  #Minimum:  0.50 km
+                10.00, #Maximum:  10.00 km
+                length.out = m)
+
+model_exposure<-matrix(NA,
+                       nrow = n_ind,
+                       ncol = m)
+for(j in 1:m){
+   model_exposure[,j]<-rowSums(dists <= radius_seq[j])
+   }
+
+x<-matrix(1,
+          nrow = n_ind,
+          ncol = 1)
+is_male<-as.numeric(data$sex == "M")
+birth_year_cont<-scale(data$birthyear)
+x<-cbind(x,
+         is_male,
+         birth_year_cont)
+
+offset<-rep(0.00,
+            times = n_ind)
+
+#Do I have enough data at the smallest radius?
+sum(model_exposure[,1] > 0)
+y[model_exposure[,1] > 0]
+
+est<-rep(NA,
+         times = m)
+aic<-rep(NA,
+         times = m)
+for(j in 1:m){
+  
+   fit<-glm(y ~ x + model_exposure[,j],
+            binomial)
+   est[j]<-summary(fit)$coefficients[(ncol(x) + 1), 1]
+   aic[j]<-AIC(fit)
+ 
+   }
+
+par(mfrow = c(2,1))
+plot(radius_seq,
+     est, 
+     type = "l")
+plot(radius_seq,
+     aic,
+     type = "l")
+
+
+
+
+
+
+
+
